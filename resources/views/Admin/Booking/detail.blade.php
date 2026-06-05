@@ -3,14 +3,12 @@
 
 @extends('Admin.Layouts.main')
 
-
-
 @section('container')
     <style>
         /* body {
-                                                                                                    background-color: #f0f2f5;
-                                                                                                }
-                                                                                         */
+                                                                                                                                                                                background-color: #f0f2f5;
+                                                                                                                                                                            }
+                                                                                                                                                                     */
         .chat-container {
             /* max-width: 450px; */
             margin: 50px auto;
@@ -199,6 +197,60 @@
                     </div>
                 </form>
 
+                <button type="button" class="btn btn-dark mb-3" data-bs-toggle="modal"
+                    data-bs-target="#manageAvailabilityModal">
+                    <i class="bi bi-toggles"></i> Atur Ketersediaan
+                </button>
+
+                <!-- Modal Baru: Set Ketersediaan Kamar -->
+                <div class="modal fade" id="manageAvailabilityModal" tabindex="-1"
+                    aria-labelledby="manageAvailabilityLabel" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="manageAvailabilityLabel">Ubah Ketersediaan Kamar</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                    aria-label="Close"></button>
+                            </div>
+
+                            <form action="{{ url('set-status-ketersediaan/' . $booking->room->id) }}" method="POST">
+                                @csrf
+                                @method('PATCH')
+
+                                <div class="modal-body">
+                                    <label class="form-label d-block mb-3">Pilih Status Ketersediaan:</label>
+
+                                    <div class="d-flex flex-wrap gap-3">
+                                        {{-- 1. TERSEDIA (is_available = 1) --}}
+                                        <div class="form-check form-check-inline">
+                                            <input class="form-check-input" type="radio" name="is_availibe"
+                                                id="statusTersedia" value="1" @checked($booking->room->is_availibe == 1) required>
+                                            <label class="form-check-label" for="statusTersedia">
+                                                <span class="badge bg-success">Tersedia</span>
+                                            </label>
+                                        </div>
+
+                                        {{-- 2. DIBOOKING / PENUH (is_availibe = 0) --}}
+                                        <div class="form-check form-check-inline">
+                                            <input class="form-check-input" type="radio" name="is_availibe"
+                                                id="statusDibooking" value="0" @checked($booking->room->is_availibe == 0) required>
+                                            <label class="form-check-label" for="statusDibooking">
+                                                <span class="badge bg-danger">Dibooking</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary"
+                                        data-bs-dismiss="modal">Tutup</button>
+                                    <button type="submit" class="btn btn-primary">Simpan Status</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
             </div>
 
             <table class="table-striped table-hover table">
@@ -279,6 +331,22 @@
                         </td>
                     </tr>
                     <tr>
+                        <th scope="row" style="width: 30%">Status kamar</th>
+                        <td style="width: 5%">:</td>
+
+                        @if ($booking->room->is_availibe)
+                            <td style="width: 65%"><label class="form-check-label" for="status_tersedia">
+                                    <span class="badge bg-success">Tersedia</span>
+                                </label></td>
+                        @else
+                            <td style="width: 65%"><span class="badge rounded-pill bg-danger text-white"><label
+                                        class="form-check-label" for="status_tidak_tersedia">
+                                        <span class="badge bg-danger">Tidak Tersedia (Dibooking)</span>
+                                    </label> </td>
+                        @endif
+
+                    </tr>
+                    <tr>
                         <th scope="row" style="width: 30%">Resi Pembayaran</th>
                         <td style="width: 5%">:</td>
 
@@ -298,7 +366,7 @@
         </div>
     </div>
 
-    <div class="chat-container">
+    {{-- <div class="chat-container">
         <div class="card border-0 shadow-sm">
             <div class="card-header bg-white py-3 border-bottom">
                 <div class="d-flex align-items-center">
@@ -353,5 +421,5 @@
                 </form>
             </div>
         </div>
-    </div>
+    </div> --}}
 @endsection
